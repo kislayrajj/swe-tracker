@@ -7,6 +7,19 @@ const DiffBadge = ({ diff }) => {
   return <span className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full ${styles[diff]}`}>{diff}</span>;
 };
 
+const getSafeUrl = (url) => {
+  if (!url) return '#';
+  // Strip out stray brackets [] or ()
+  let cleanUrl = url.replace(/[\[\]()]/g, ''); 
+  // Fix the missing slash issue
+  cleanUrl = cleanUrl.replace(/^(https?):\/+/, '$1://');
+  // If it STILL doesn't start with http, force it
+  if (!cleanUrl.startsWith('http')) {
+    cleanUrl = 'https://' + cleanUrl;
+  }
+  return cleanUrl;
+};
+
 export default function ProblemsTab({ progress, toggleProblem, markReviewed }) {
   const [expanded, setExpanded] = useState({});
 
@@ -39,12 +52,13 @@ export default function ProblemsTab({ progress, toggleProblem, markReviewed }) {
   return (
     <div className="max-w-4xl mx-auto pb-12 animate-in fade-in duration-300">
       
+      {/* Global Progress */}
       <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm mb-8 flex flex-col md:flex-row md:items-center gap-6">
-        <div className="shrink-0">
+        <div className="flex-shrink-0">
           <p className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-1">Total Progress</p>
           <p className="text-3xl font-bold text-slate-800">{solvedCount} <span className="text-lg text-slate-400 font-medium">/ {totalProblems}</span></p>
         </div>
-        <div className="grow">
+        <div className="flex-grow">
           <div className="flex justify-between text-xs font-medium text-slate-500 mb-2">
             <span>Overall Completion</span>
             <span>{progressPercent}%</span>
@@ -55,6 +69,7 @@ export default function ProblemsTab({ progress, toggleProblem, markReviewed }) {
         </div>
       </div>
 
+      {/* Due For Review */}
       {problemsDueForReview.length > 0 && (
         <div className="mb-8 bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 shadow-sm">
           <div className="flex items-center gap-3 mb-4 text-amber-800">
@@ -73,7 +88,12 @@ export default function ProblemsTab({ progress, toggleProblem, markReviewed }) {
                   <p className="text-xs text-slate-500">{prob.patternName}</p>
                 </div>
                 <div className="flex items-center gap-3">
-                  <a href={prob.url} target="_blank" rel="noreferrer" className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors">
+                  <a 
+                    href={getSafeUrl(prob.url)} 
+                    target="_blank" 
+                    rel="noreferrer" 
+                    className="flex items-center justify-center w-10 h-10 rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors"
+                  >
                     <ExternalLink className="w-4 h-4" />
                   </a>
                   <button onClick={() => markReviewed(prob.id)} className="flex items-center gap-2 bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition-colors">
@@ -86,6 +106,7 @@ export default function ProblemsTab({ progress, toggleProblem, markReviewed }) {
         </div>
       )}
 
+      {/* Problem Library */}
       <h3 className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-4 mt-8">Problem Library</h3>
       <div className="space-y-4">
         {PATTERNS.map((pattern) => {
@@ -118,7 +139,7 @@ export default function ProblemsTab({ progress, toggleProblem, markReviewed }) {
                     
                     return (
                       <div key={problem.id} className="group flex flex-col sm:flex-row sm:items-center justify-between py-3 border-b last:border-b-0 border-slate-100 gap-3">
-                        <button onClick={() => toggleProblem(problem.id)} className="flex items-center gap-3 grow text-left focus:outline-none">
+                        <button onClick={() => toggleProblem(problem.id)} className="flex items-center gap-3 flex-grow text-left focus:outline-none">
                           {isSolved ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" /> : <Circle className="w-5 h-5 text-slate-300 group-hover:text-indigo-400 shrink-0 transition-colors" />}
                           <div className="flex flex-col">
                             <span className={`text-sm transition-all duration-200 ${isSolved ? 'text-slate-400 line-through' : 'text-slate-700 font-medium group-hover:text-indigo-600'}`}>{problem.name}</span>
@@ -127,7 +148,14 @@ export default function ProblemsTab({ progress, toggleProblem, markReviewed }) {
                         </button>
                         <div className="flex items-center gap-3 pl-8 sm:pl-0">
                           <DiffBadge diff={problem.diff} />
-                          <a href={problem.url} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-indigo-600 transition-colors bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg hover:shadow-sm"><ExternalLink className="w-3.5 h-3.5" /> Solve</a>
+                          <a 
+                            href={getSafeUrl(problem.url)} 
+                            target="_blank" 
+                            rel="noreferrer" 
+                            className="flex items-center gap-1 text-xs font-medium text-slate-400 hover:text-indigo-600 transition-colors bg-white border border-slate-200 px-2.5 py-1.5 rounded-lg hover:shadow-sm"
+                          >
+                            <ExternalLink className="w-3.5 h-3.5" /> Solve
+                          </a>
                         </div>
                       </div>
                     );
